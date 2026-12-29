@@ -41,6 +41,7 @@ import type {
 import {
   buildOpeningIdeaFromCarryoverContract,
   matchesCreativeCarryoverSource,
+  parseCreativeCarryoverContract,
 } from "@ai-novel/shared/types/creativeCarryoverContract";
 import ReferenceNovelStartDialog from "../components/ReferenceNovelStartDialog";
 import CreativeCarryoverContractPanel, {
@@ -385,11 +386,23 @@ function AutoDirectorCreatePage() {
         navigate(novelHref, { replace: true });
         return;
       }
-      const seedPayload = (task.meta.seedPayload ?? null) as { basicForm?: Partial<NovelBasicFormState>; writingLanguage?: unknown } | null;
+      const seedPayload = (task.meta.seedPayload ?? null) as {
+        basicForm?: Partial<NovelBasicFormState>;
+        writingLanguage?: unknown;
+        creativeCarryoverContract?: CreativeCarryoverContract | null;
+      } | null;
       setBasicForm((prev) => patchNovelBasicForm(prev, {
         ...seedPayload?.basicForm,
         writingLanguage: normalizeWritingLanguage(seedPayload?.basicForm?.writingLanguage ?? seedPayload?.writingLanguage),
       }));
+      const restoredContract = parseCreativeCarryoverContract(seedPayload?.creativeCarryoverContract);
+      if (restoredContract?.adopted) {
+        setCarryoverContract(restoredContract);
+        setCarryoverPanelState({ kind: "ready", contract: restoredContract });
+        if (restoredContract.mode === "adaptation" && restoredContract.closenessMode) {
+          setAdaptationCloseness(restoredContract.closenessMode);
+        }
+      }
       if (task.id && task.id !== normalizedTaskId) {
         replaceTaskId(task.id);
       }
@@ -637,6 +650,10 @@ function AutoDirectorCreatePage() {
       carryoverSelectionRef.current = null;
       return;
     }
+    // 带 taskId 进入时等待任务恢复完成，避免在已采用方案恢复前提前触发重新生成
+    if (normalizedTaskId && (restoreWorkflowMutation.isIdle || restoreWorkflowMutation.isPending)) {
+      return;
+    }
     const closenessKey = resolvedCarryoverMode === "adaptation" ? adaptationCloseness : "default";
     const requestKey = `${resolvedCarryoverMode}:${closenessKey}:${resolvedCarryoverAnalysisId}:${basicForm.writingLanguage}`;
     carryoverSelectionRef.current = requestKey;
@@ -658,7 +675,7 @@ function AutoDirectorCreatePage() {
       bookAnalysisId: resolvedCarryoverAnalysisId,
       key: requestKey,
     });
-  }, [activeCarryoverContract, adaptationCloseness, basicForm.writingLanguage, generateCarryoverContract, resolvedCarryoverAnalysisId, resolvedCarryoverMode, showCarryoverPanel]);
+  }, [activeCarryoverContract, adaptationCloseness, basicForm.writingLanguage, generateCarryoverContract, normalizedTaskId, resolvedCarryoverAnalysisId, resolvedCarryoverMode, restoreWorkflowMutation.isIdle, restoreWorkflowMutation.isPending, showCarryoverPanel]);
 
   const adoptCarryoverContract = async (autoStartGenerate = false) => {
     const currentKey = `${resolvedCarryoverMode}:${resolvedCarryoverMode === "adaptation" ? adaptationCloseness : "default"}:${resolvedCarryoverAnalysisId}:${basicForm.writingLanguage}`;
