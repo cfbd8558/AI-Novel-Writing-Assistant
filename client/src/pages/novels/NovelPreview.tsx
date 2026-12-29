@@ -223,12 +223,6 @@ export default function NovelPreview() {
 
       <main className={cn("px-6 pb-24 pt-16 transition-[padding] sm:px-10 sm:pt-20", showChapters && "lg:pl-[22.5rem]")}>
         <div className="mx-auto max-w-3xl">
-          <div className="mb-12 text-center">
-          <div className="text-xs tracking-[0.22em] text-muted-foreground">{novel?.status === "published" ? uiI18n.t("publishedBadge", {ns: "novelReader"}) : uiI18n.t("draftBadge", {ns: "novelReader"})}</div>
-          <h1 className="mt-4 text-3xl font-semibold tracking-normal text-foreground sm:text-4xl">{novel?.title ?? uiI18n.t("previewTitle", {ns: "novelReader"})}</h1>
-          <p className="mt-3 text-sm text-muted-foreground"><UiText namespace="novelReader" messageKey="bookStatistics" values={{value1: (formatCount(totalWordCount)), length: (generatedChapters.length), length3: (chapters.length)}} /></p>
-          </div>
-
           <article className="whitespace-pre-wrap text-[17px] leading-[2.15] text-foreground sm:text-[18px]">
             {activeContent || uiI18n.t("noChapterText", {ns: "novelReader"})}
           </article>
