@@ -68,7 +68,7 @@ function estimateJsonBytes(value: unknown): number {
 import {protectRagRead, ragReadOnlyExecution, RagIndexUnavailableError} from "./execution";
 
 export class VectorStoreService {
-  private ensuredDimension = 0;
+  private ensuredCollectionKey = "";
   private readonly upsertWrapperBytes = estimateJsonBytes({ points: [] });
   private static readonly timeoutPattern = /Qdrant 请求超时/;
   private static readonly logPrefix = "[RAG][Qdrant]";
@@ -242,7 +242,8 @@ export class VectorStoreService {
     if (dimension <= 0) {
       throw new Error("向量维度无效。");
     }
-    if (this.ensuredDimension === dimension) {
+    const collectionKey = `${ragConfig.qdrantCollection}:${dimension}`;
+    if (this.ensuredCollectionKey === collectionKey) {
       return;
     }
 
@@ -262,7 +263,7 @@ export class VectorStoreService {
         }),
       });
       await this.ensurePayloadIndexes();
-      this.ensuredDimension = dimension;
+      this.ensuredCollectionKey = collectionKey;
       return;
     }
     if (!getResponse.ok) {
@@ -289,7 +290,7 @@ export class VectorStoreService {
     });
     // 已有集合也确保 payload index 存在（幂等操作）
     await this.ensurePayloadIndexes();
-    this.ensuredDimension = dimension;
+    this.ensuredCollectionKey = collectionKey;
   }
 
   /** Generation validates an existing index; explicit indexing remains responsible for creating it. */
