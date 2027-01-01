@@ -56,6 +56,7 @@ export default {
   "currentMode": "Current mode: {{value1}}",
   "currentCreationMode": "Current creation mode",
   "processing": "Processing…",
+  "resumeCountdownLabel": "{{label}} (auto-continues in {{seconds}}s)",
   "directorStatus": "Director status",
   "modeLabel": "Mode: {{value1}}",
   "creationMethod": "Creation method",

@@ -1,6 +1,6 @@
 import UiText from "@/components/i18n/LocalizedText";
 import { i18n as uiI18n, useTranslation as useUiTranslation, toUiText as uiTextValue } from "@/i18n";
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { Activity, CheckCircle2, CircleAlert, PauseCircle, PlayCircle, XCircle } from "lucide-react";
@@ -56,6 +56,8 @@ function StatusIcon({ mode }: { mode: DashboardView["mode"] }) {
   return <PlayCircle className="h-4 w-4" aria-hidden="true" />;
 }
 
+const RESUME_AUTO_CONFIRM_SECONDS = 9;
+
 function commandFor(action: DirectorAction, view: DashboardView, novelId: string): DirectorCommand | null {
   const idempotencyKey = createDirectorCommandKey();
   if (action.command === "open_run") {
@@ -106,6 +108,34 @@ export default function DirectorBadge({ view, novelId, onActionComplete, compact
     () => visibleActions.filter((action) => action !== primaryAction && action.command !== "handoff"),
     [primaryAction, visibleActions],
   );
+  const autoResumeAction = !preview && primaryAction?.command === "resume" ? primaryAction : null;
+  const autoResumeKey = autoResumeAction
+    ? `${view.runId}:${view.sourceTrace.controlVersion}:${autoResumeAction.id}`
+    : null;
+  const autoResumeSubmittedKey = useRef<string | null>(null);
+  const [resumeCountdown, setResumeCountdown] = useState<number | null>(null);
+  const submitAction = mutation.mutate;
+  const submitting = mutation.isPending;
+
+  useEffect(() => {
+    if (!autoResumeKey || submitting || autoResumeSubmittedKey.current === autoResumeKey) {
+      setResumeCountdown(null);
+      return;
+    }
+    setResumeCountdown(RESUME_AUTO_CONFIRM_SECONDS);
+    const timer = window.setInterval(() => {
+      setResumeCountdown((current) => (current === null ? null : Math.max(0, current - 1)));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [autoResumeKey, submitting]);
+
+  useEffect(() => {
+    if (resumeCountdown !== 0 || !autoResumeAction || !autoResumeKey || submitting) return;
+    if (autoResumeSubmittedKey.current === autoResumeKey) return;
+    autoResumeSubmittedKey.current = autoResumeKey;
+    setResumeCountdown(null);
+    submitAction(autoResumeAction);
+  }, [autoResumeAction, autoResumeKey, resumeCountdown, submitAction, submitting]);
 
   if (modeOnly) return (
     <span className="inline-flex max-w-full items-center rounded-md bg-primary/10 px-3 py-1.5 text-sm font-semibold text-foreground" aria-label={uiI18n.t("currentCreationMode", {ns: "directorNext"})}><UiText namespace="directorNext" messageKey="currentMode" values={{value1: (driverLabel(view.driver))}} /></span>
@@ -127,6 +157,7 @@ export default function DirectorBadge({ view, novelId, onActionComplete, compact
       );
     }
     if (action.kind === "command") {
+      const countdown = action === autoResumeAction && resumeCountdown !== null ? resumeCountdown : null;
       return (
         <Button
           key={action.id}
@@ -135,9 +166,16 @@ export default function DirectorBadge({ view, novelId, onActionComplete, compact
           size={primary ? "default" : "sm"}
           variant={primary ? "default" : "ghost"}
           disabled={preview || mutation.isPending}
-          onClick={() => mutation.mutate(action)}
+          onClick={() => {
+            if (autoResumeKey && action === autoResumeAction) autoResumeSubmittedKey.current = autoResumeKey;
+            mutation.mutate(action);
+          }}
         >
-          {mutation.isPending && primary ? uiI18n.t("processing", {ns: "directorNext"}) : action.label}
+          {mutation.isPending && primary
+            ? uiI18n.t("processing", {ns: "directorNext"})
+            : countdown !== null
+              ? uiI18n.t("resumeCountdownLabel", {ns: "directorNext", label: action.label, seconds: countdown})
+              : action.label}
         </Button>
       );
     }

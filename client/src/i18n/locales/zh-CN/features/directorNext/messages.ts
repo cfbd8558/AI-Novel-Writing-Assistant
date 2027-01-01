@@ -56,6 +56,7 @@ export default {
   "currentMode": "当前模式：{{value1}}",
   "currentCreationMode": "当前创作模式",
   "processing": "处理中…",
+  "resumeCountdownLabel": "{{label}}（{{seconds}} 秒后自动继续）",
   "directorStatus": "导演状态",
   "modeLabel": "模式：{{value1}}",
   "creationMethod": "创作方式",
