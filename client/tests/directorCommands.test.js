@@ -8,7 +8,7 @@ import { webcrypto } from 'node:crypto';
 
 const clientDir = fileURLToPath(new URL('../', import.meta.url));
 const output = path.join(clientDir, 'tests', `.director-commands-${process.pid}.mjs`);
-let exercise, exerciseContinuation;
+let exercise, exerciseContinuation, autoResumeTargets;
 
 before(async () => {
   const { build } = createRequire(import.meta.resolve('vite'))('esbuild');
@@ -24,10 +24,20 @@ import {useLLMStore} from './src/store/llmStore';
 import DirectorStart from './src/components/directorNext/DirectorStart';
 import DirectorGate from './src/components/directorNext/DirectorGate';
 import DirectorDriveSwitch from './src/components/directorNext/DirectorDriveSwitch';
-import DirectorBadge from './src/components/directorNext/DirectorBadge';
+import DirectorBadge, {selectAutoResumeAction} from './src/components/directorNext/DirectorBadge';
 import DirectorNovelPage from './src/pages/directorNext/DirectorNovelPage';
 import {previewBook} from './src/pages/directorNext/workspace/previewBook';
 import {queryKeys} from './src/api/queryKeys';
+export function autoResumeTargets() {
+  const resume={id:'resume',command:'resume',kind:'command',label:'从保存进度继续',primary:true};
+  const pick=(action,preview,modeOnly)=>selectAutoResumeAction(action,{preview,modeOnly})?.id??null;
+  return {
+    panel:pick(resume,false,false),
+    modeOnly:pick(resume,false,true),
+    preview:pick(resume,true,false),
+    cancel:pick({...resume,id:'cancel',command:'cancel'},false,false),
+  };
+}
 export async function exerciseContinuation(driver) {
   useLLMStore.getState().setSelection({provider:'deepseek',model:'deepseek-flash',temperature:0.7});
   Object.assign(useLLMStore.getInitialState(),useLLMStore.getState());
@@ -104,7 +114,7 @@ export function useMutation(options) {captured.push(options);return realUseMutat
 `}));
     }}],
   });
-  ({exercise,exerciseContinuation}=await import(pathToFileURL(output).href));
+  ({exercise,exerciseContinuation,autoResumeTargets}=await import(pathToFileURL(output).href));
 });
 
 after(() => {if(fs.existsSync(output)) fs.unlinkSync(output);});
@@ -153,6 +163,11 @@ test('commands remain distinct without crypto even in the same clock tick',async
   Math.random=()=>0.5;
   try {assertCommands(await withCrypto(undefined,exercise));}
   finally {Date.now=originalNow;Math.random=originalRandom;}
+});
+
+test('only the interactive director panel badge auto-resumes a paused run',()=>{
+  assert.deepEqual(autoResumeTargets(),{panel:'resume',modeOnly:null,preview:null,cancel:null},
+    'the header mode badge and preview share the projection but must not submit a second resume');
 });
 
 test('starting chapter production from the real novel page inherits both automatic and assisted modes',async()=>{

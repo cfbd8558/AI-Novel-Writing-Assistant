@@ -58,6 +58,14 @@ function StatusIcon({ mode }: { mode: DashboardView["mode"] }) {
 
 const RESUME_AUTO_CONFIRM_SECONDS = 9;
 
+export function selectAutoResumeAction(
+  primaryAction: DirectorAction | null,
+  options: { preview: boolean; modeOnly: boolean },
+): DirectorAction | null {
+  if (options.preview || options.modeOnly) return null;
+  return primaryAction?.command === "resume" ? primaryAction : null;
+}
+
 function commandFor(action: DirectorAction, view: DashboardView, novelId: string): DirectorCommand | null {
   const idempotencyKey = createDirectorCommandKey();
   if (action.command === "open_run") {
@@ -108,7 +116,7 @@ export default function DirectorBadge({ view, novelId, onActionComplete, compact
     () => visibleActions.filter((action) => action !== primaryAction && action.command !== "handoff"),
     [primaryAction, visibleActions],
   );
-  const autoResumeAction = !preview && primaryAction?.command === "resume" ? primaryAction : null;
+  const autoResumeAction = selectAutoResumeAction(primaryAction, { preview, modeOnly });
   const autoResumeKey = autoResumeAction
     ? `${view.runId}:${view.sourceTrace.controlVersion}:${autoResumeAction.id}`
     : null;
