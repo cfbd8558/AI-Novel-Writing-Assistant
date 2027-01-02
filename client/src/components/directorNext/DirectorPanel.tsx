@@ -159,7 +159,7 @@ export default function DirectorPanel({ view, novelId, timeline = [], preview = 
         {launchForm}
       </section>
 
-      <section className="border-y border-border/60 py-3" aria-label={uiI18n.t("qualityAlerts", {ns: "directorNext"})}>
+      <section className="border-y border-border/60" aria-label={uiI18n.t("qualityAlerts", {ns: "directorNext"})}>
         {view.debts.count > 0 ? (
           <PanelDisclosure icon={ShieldAlert} iconClassName="text-warning" title={uiI18n.t("navigationQualityReminders401d9f", {ns:"directorNext", count:view.debts.count})}>
             {view.debts.items && view.debts.items.length > 0 ? (
@@ -189,7 +189,7 @@ export default function DirectorPanel({ view, novelId, timeline = [], preview = 
               <p className="pl-7 text-sm leading-6 text-muted-foreground"><UiText namespace="directorNext" messageKey="navigationOpenChaptersFromTheDirectoryOnTheLeft" values={{value1: (view.debts.chapterOrders.join(uiI18n.t("profileListSeparator", {ns:"directorNext"})))}} /></p>
             ) : null}
           </PanelDisclosure>
-        ) : <p className="flex items-center gap-2.5 text-sm text-muted-foreground"><ShieldCheck className="size-4 shrink-0" aria-hidden="true" />{uiI18n.t("navigationNoQualityRemindersForThisRun", {ns: "directorNext"})}</p>}
+        ) : <p className="flex items-center gap-2.5 py-3 text-sm text-muted-foreground"><ShieldCheck className="size-4 shrink-0" aria-hidden="true" />{uiI18n.t("navigationNoQualityRemindersForThisRun", {ns: "directorNext"})}</p>}
       </section>
 
       <div className="divide-y divide-border/60">
