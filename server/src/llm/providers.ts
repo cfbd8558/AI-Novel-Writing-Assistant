@@ -29,10 +29,8 @@ export const PROVIDERS: Record<BuiltinLLMProvider, ProviderConfig> = {
   siliconflow: {
     name: "SiliconFlow",
     baseURL: "https://api.siliconflow.cn/v1",
-    defaultModel: "deepseek-ai/DeepSeek-V4-Pro",
+    defaultModel: "deepseek-ai/DeepSeek-V3",
     models: [
-      "deepseek-ai/DeepSeek-V4-Pro",
-      "deepseek-ai/DeepSeek-V4.1-Flash",
       "Qwen/Qwen2.5-7B-Instruct",
       "Qwen/Qwen2.5-72B-Instruct",
       "deepseek-ai/DeepSeek-V3",
@@ -139,6 +137,15 @@ export const PROVIDERS: Record<BuiltinLLMProvider, ProviderConfig> = {
     envBaseURLKey: "OLLAMA_BASE_URL",
     envModelKey: "OLLAMA_MODEL",
     requiresApiKey: false,
+  },
+  ydy: {
+    name: "YDY",
+    baseURL: "http://127.0.0.1:15678/v1",
+    defaultModel: "ydy-deepseek-v4.1-flash",
+    models: ["ydy-deepseek-v4-pro", "ydy-deepseek-v4.1-flash"],
+    envKey: "YDY_API_KEY",
+    envBaseURLKey: "YDY_BASE_URL",
+    envModelKey: "YDY_MODEL",
   },
 };
 
