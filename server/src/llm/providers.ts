@@ -29,8 +29,10 @@ export const PROVIDERS: Record<BuiltinLLMProvider, ProviderConfig> = {
   siliconflow: {
     name: "SiliconFlow",
     baseURL: "https://api.siliconflow.cn/v1",
-    defaultModel: "Qwen/Qwen2.5-7B-Instruct",
+    defaultModel: "deepseek-ai/DeepSeek-V4-Pro",
     models: [
+      "deepseek-ai/DeepSeek-V4-Pro",
+      "deepseek-ai/DeepSeek-V4.1-Flash",
       "Qwen/Qwen2.5-7B-Instruct",
       "Qwen/Qwen2.5-72B-Instruct",
       "deepseek-ai/DeepSeek-V3",
