@@ -412,7 +412,7 @@ export class DocumentChapterService {
       },
     });
     if (!version) {
-      throw new Error("Knowledge document version not found.");
+      throw new AppError("Knowledge document version not found.", 404, { uiMessage: { key: "serviceErrors:knowledgeDocumentVersionNotFound" } });
     }
     const outcome = await this.splitContent(version.content, {
       ...options,
@@ -525,7 +525,7 @@ export class DocumentChapterService {
       },
     });
     if (!exists) {
-      throw new Error("Knowledge document version not found.");
+      throw new AppError("Knowledge document version not found.", 404, { uiMessage: { key: "serviceErrors:knowledgeDocumentVersionNotFound" } });
     }
   }
 

@@ -135,7 +135,10 @@ export function useBookAnalysisWorkspace(): BookAnalysisWorkspace {
   const analyses = analysesQuery.data?.data ?? [];
   const selectedAnalysis = detailQuery.data?.data;
   const sourceDocument = sourceDocumentQuery.data?.data;
-  const selectedSourceVersionId = selectedVersionId || sourceDocument?.activeVersionId || sourceDocument?.versions[0]?.id || "";
+  const sourceVersions = sourceDocument?.versions ?? [];
+  const selectedSourceVersionId = sourceVersions.some((version) => version.id === selectedVersionId)
+    ? selectedVersionId
+    : sourceDocument?.activeVersionId || sourceVersions[0]?.id || "";
 
   const documentChaptersQuery = useQuery({
     queryKey: queryKeys.knowledge.chapters(
@@ -383,6 +386,9 @@ export function useBookAnalysisWorkspace(): BookAnalysisWorkspace {
     }
     if (nextDocumentId && nextDocumentId !== selectedDocumentId) {
       setSelectedDocumentId(nextDocumentId);
+      setSelectedVersionId("");
+      setSelectedSourceRange(null);
+      setSourceChaptersRequested(false);
     }
   }, [analysisMode, searchParams, selectedAnalysisId, selectedDocumentId]);
 
@@ -489,7 +495,7 @@ export function useBookAnalysisWorkspace(): BookAnalysisWorkspace {
     }
     await createMutation.mutateAsync({
       documentId: selectedDocumentId,
-      versionId: selectedVersionId || undefined,
+      versionId: selectedSourceVersionId || undefined,
       provider: llmConfig.provider,
       model: llmConfig.model || undefined,
       temperature: llmConfig.temperature,
