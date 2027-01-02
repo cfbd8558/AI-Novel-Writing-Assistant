@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
 import { ChevronRight, type LucideIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-export default function PanelDisclosure({ icon: Icon, title, value, children, onOpenChange }: {
+export default function PanelDisclosure({ icon: Icon, iconClassName, title, value, children, onOpenChange }: {
   icon: LucideIcon;
+  iconClassName?: string;
   title: string;
   value?: string;
   children: ReactNode;
@@ -11,7 +13,7 @@ export default function PanelDisclosure({ icon: Icon, title, value, children, on
   return (
     <details className="group/disclosure min-w-0" onToggle={onOpenChange && (event => onOpenChange(event.currentTarget.open))}>
       <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2.5 rounded-sm text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
-        <Icon className="size-4 shrink-0" aria-hidden="true" />
+        <Icon className={cn("size-4 shrink-0", iconClassName)} aria-hidden="true" />
         <span className="mr-auto shrink-0">{title}</span>
         {value && <span className="truncate text-xs font-normal" title={value}>{value}</span>}
         <ChevronRight className="size-4 shrink-0 group-open/disclosure:rotate-90" aria-hidden="true" />

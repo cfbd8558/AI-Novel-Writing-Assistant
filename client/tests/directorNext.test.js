@@ -178,6 +178,10 @@ export function renderedBudgetSettings(tokenLimit) {
       .find(([, , heading]) => heading.includes('创作时间线'));
     assert.ok(timelineDisclosure, 'the timeline can be expanded');
     assert.doesNotMatch(timelineDisclosure[1], /\bopen\b/);
+    const qualityDisclosure = [...production.completed.matchAll(/<details\b([^>]*)><summary[^>]*>([\s\S]*?)<\/summary>/g)]
+      .find(([, , heading]) => heading.includes('质量提醒'));
+    assert.ok(qualityDisclosure, 'quality reminders can be expanded');
+    assert.doesNotMatch(qualityDisclosure[1], /\bopen\b/);
     assert.match(production.completed,/2 项质量提醒/);
     assert.ok(production.completed.indexOf('正在做什么')<production.completed.indexOf('id="director-start"'),'status and next-step context come before launch settings');
     const budget=renderedBudget();
